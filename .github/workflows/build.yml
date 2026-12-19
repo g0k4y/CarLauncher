@@ -4,7 +4,7 @@ name: Build Car Launcher APK
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   build:
@@ -18,15 +18,19 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
-      - name: Android SDK kur
-        uses: android-actions/setup-android@v3
-
-      - name: APK oluştur
+      - name: Android SDK paketlerini kur
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Gradle kur
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: APK olustur
+        run: gradle assembleDebug --no-daemon
 
       - name: APK kaydet
         uses: actions/upload-artifact@v4
